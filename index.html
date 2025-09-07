@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Living Campus — Dawson College (Awareness Campaign)</title>
+    <meta name="description"
+        content="Single‑file React site inspired by Dawson’s Living Campus design language. Modern, animated, and student‑friendly." />
+
+    <!-- Tailwind (Play CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        lcBlue: '#1756a9',
+                        lcGreen: '#8bc34a',
+                        lcOrange: '#ffa726',
+                        lcNavy: '#0f3f80',
+                        lcSky: '#e9f3ff',
+                    },
+                    fontFamily: {
+                        display: ['ui-serif', 'Georgia', 'serif'],
+                        body: ['Inter', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif']
+                    },
+                    boxShadow: {
+                        soft: '0 10px 25px -10px rgba(0,0,0,.25)'
+                    },
+                    keyframes: {
+                        float: { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-10px)' } },
+                        fadeUp: { '0%': { opacity: 0, transform: 'translateY(24px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        slowSpin: { '0%': { transform: 'rotate(0deg)' }, '100%': { transform: 'rotate(360deg)' } },
+                    },
+                    animation: {
+                        float: 'float 6s ease-in-out infinite',
+                        fadeUp: 'fadeUp .8s ease-out forwards',
+                        spinSlow: 'slowSpin 20s linear infinite'
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- React 18 UMD + Babel for single-file JSX (turnkey). For production, prebuild. -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity .7s ease, transform .7s ease;
+        }
+
+        .reveal.show {
+            opacity: 1;
+            transform: none;
+        }
+    </style>
+</head>
+
+<body class="bg-white text-slate-800 font-body">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useRef } = React;
+
+        const LCIcon = ({ className = 'w-6 h-6' }) => (
+            <img
+                className={className}
+                src="./sc.png"
+                alt="Living Campus Icon"
+            />
+        );
+
+        const Background = () => (
+            <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+                <div className="absolute -top-16 -left-20 w-[42rem] h-[42rem] opacity-20 blur-3xl">
+                    <LCIcon className="w-full h-full animate-spinSlow" blue="#1b5eb5" green="#a2d66b" orange="#ffc066" />
+                </div>
+                <div className="absolute -bottom-24 -right-24 w-[48rem] h-[48rem] opacity-20 blur-3xl">
+                    <LCIcon className="w-full h-full animate-spinSlow" blue="#1b5eb5" green="#a2d66b" orange="#ffc066" />
+                </div>
+            </div>
+        );
+
+        const useReveal = () => {
+            const ref = useRef(null);
+            useEffect(() => {
+                const node = ref.current;
+                if (!node) return;
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+                }, { threshold: 0.18 });
+                node.querySelectorAll('.reveal').forEach(el => io.observe(el));
+                return () => io.disconnect();
+            }, []);
+            return ref;
+        };
+
+        const Navbar = () => (
+            <header className="sticky top-0 z-40 backdrop-blur bg-white/70 border-b border-slate-200">
+                <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <LCIcon className="w-9 h-9" blue="#1756a9" green="#8bc34a" orange="#ffa726" />
+                        <span className="font-display text-lg text-lcNavy leading-none"><strong>Living</strong> Campus</span>
+                    </div>
+                    <nav className="hidden sm:flex items-center gap-6 text-sm text-slate-700">
+                        <a href="#why" className="hover:text-lcBlue">Why</a>
+                        <a href="#gardens" className="hover:text-lcBlue">Gardens</a>
+                        <a href="#build" className="hover:text-lcBlue">What We Built</a>
+                        <a href="#involve" className="hover:text-lcBlue">Get Involved</a>
+                    </nav>
+                    <a href="#visit" className="hidden sm:inline-flex px-3 py-2 rounded-xl bg-lcBlue text-white text-sm shadow-soft hover:opacity-90">Visit</a>
+                </div>
+            </header>
+        );
+
+        const Hero = () => (
+            <section className="relative overflow-hidden bg-gradient-to-r from-lcSky to-white">
+                <div className="mx-auto max-w-7xl px-4 py-24 sm:py-32 grid md:grid-cols-2 items-center gap-12">
+                    <div className="reveal show">
+                        <h1 className="font-display text-4xl sm:text-5xl text-lcNavy leading-tight">
+                            Discover Dawson’s <span className="text-lcBlue">Living Campus</span>
+                        </h1>
+                        <p className="mt-6 text-lg text-slate-700 max-w-lg">
+                            A student-driven project reconnecting nature, people, and place in downtown Montreal. Explore gardens, biodiversity corridors, and the Peace Garden — designed and built by students.
+                        </p>
+                        <div className="mt-8 flex gap-4">
+                            <a href="#why" className="px-5 py-3 rounded-xl bg-lcGreen text-white shadow-soft hover:opacity-90">Why It Matters</a>
+                            <a href="#gardens" className="px-5 py-3 rounded-xl border border-lcBlue text-lcBlue hover:bg-lcSky">Explore Gardens</a>
+                        </div>
+                        <ul className="mt-6 flex flex-wrap gap-2 text-xs text-slate-600">
+                            <li className="px-3 py-1 rounded-full bg-slate-100">Peace Garden</li>
+                            <li className="px-3 py-1 rounded-full bg-slate-100">Pollinator beds</li>
+                            <li className="px-3 py-1 rounded-full bg-slate-100">Native plants</li>
+                            <li className="px-3 py-1 rounded-full bg-slate-100">Student-built</li>
+                        </ul>
+                    </div>
+                    <div className="relative reveal show">
+                        <div className="relative aspect-[4/3] rounded-3xl shadow-soft overflow-hidden">
+                            <img src="./work1.jpeg"
+                                alt="Students working in garden"
+                                className="w-full h-full object-cover" />
+                            <div className="absolute bottom-3 left-3 bg-black/40 text-white text-sm px-3 py-2 rounded-lg backdrop-blur">
+                                Students working in garden
+                            </div>
+                        </div>
+                        <div className="absolute -bottom-8 -right-8 w-36 h-36 opacity-80 animate-float">
+                            <LCIcon className="w-full h-full" blue="#1756a9" green="#8bc34a" orange="#ffa726" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Why = () => (
+            <section id="why" className="bg-gradient-to-b from-white to-lcSky/60">
+                <div className="mx-auto max-w-7xl px-4 py-20" ref={useReveal()}>
+                    <h2 className="reveal font-display text-3xl text-lcNavy">Why it matters</h2>
+                    <p className="reveal mt-3 max-w-3xl text-slate-700">Our green spaces capture carbon, cool heat‑islands, support pollinators, and offer places to breathe. This campaign explains the why and invites the Dawson community to participate.</p>
+                    <div className="mt-10 grid md:grid-cols-3 gap-6">
+                        {[
+                            { title: 'Climate Action', body: 'Plants sequester CO₂ and retain stormwater, reducing flood risk and cooling microclimates.' },
+                            { title: 'Well‑being', body: 'Nature on campus reduces stress and improves focus. Five minutes in the garden matters.' },
+                            { title: 'Biodiversity', body: 'Native plants feed bees, butterflies, and birds, rebuilding urban habitat networks.' },
+                        ].map((c, i) => (
+                            <article key={i} className="reveal rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-full" style={{ background: i === 0 ? '#8bc34a' : i === 1 ? '#ffa726' : '#1756a9' }}></div>
+                                    <h3 className="font-semibold text-lcNavy">{c.title}</h3>
+                                </div>
+                                <p className="mt-3 text-slate-700">{c.body}</p>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Gardens = () => (
+            <section id="gardens" className="relative">
+                <div className="mx-auto max-w-7xl px-4 py-20" ref={useReveal()}>
+                    <h2 className="reveal font-display text-3xl text-lcNavy">Projects lead by students</h2>
+                    <p className="reveal mt-3 max-w-3xl text-slate-700">From the Peace Garden to pollinator beds, our plant list favors native species that sustain campus biodiversity.</p>
+                    <div className="mt-8 reveal grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {[
+                            { name: 'Peace Garden', img: './peace_garden.jpg', chips: ['Japanese maple', 'Perennials', 'Quiet zones'] },
+                            { name: 'Paving stones & landscaping', img: './building_planning.jpg', chips: ['Recycling of materials', 'Teamwork', 'Pathways'] },
+                            { name: 'Butterfly Wings', img: './wings.jpeg', chips: ['Community', '3D Design & Planning', 'Butterflies'] }
+                        ].map((g, i) => (
+                            <figure key={i} className="group rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-soft">
+                                <div className="relative aspect-[16/10] overflow-hidden">
+                                    <img src={g.img} alt={g.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                                    <figcaption className="absolute bottom-3 left-3 text-white text-sm backdrop-blur bg-black/25 px-3 py-2 rounded-lg">{g.name}</figcaption>
+                                </div>
+                                <div className="p-4 flex flex-wrap gap-2">
+                                    {g.chips.map((c, j) => (
+                                        <span key={j} className="px-3 py-1 text-xs rounded-full bg-slate-100">{c}</span>
+                                    ))}
+                                </div>
+                            </figure>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Build = () => (
+            <section id="build" className="bg-gradient-to-b from-lcSky/60 to-white">
+                <div className="mx-auto max-w-7xl px-4 py-20" ref={useReveal()}>
+                    <h2 className="reveal font-display text-3xl text-lcNavy">What we built (student‑led)</h2>
+                    <p className="reveal mt-3 max-w-3xl text-slate-700">Hands‑on work to design, plant, and interpret our green campus — signage, beds, and a pathway for discovery.</p>
+                    <ol className="mt-10 grid md:grid-cols-3 gap-6">
+                        {[
+                            { step: 'Design & research', desc: 'Site mapping, species selection, climate‑resilient plan.' },
+                            { step: 'Build & plant', desc: 'Soil prep, planting days, irrigation checks. Built many walls and pathways.' },
+                            { step: 'Butterfly Wings', desc: 'A wooden sculpture to celebrate pollinators and their habitats. Built, designed and installed by students.' }
+                        ].map((s, i) => (
+                            <li key={i} className="reveal relative rounded-3xl bg-white border border-slate-200 p-6 shadow-soft">
+                                <span className="inline-flex items-center justify-center w-10 h-10 rounded-full text-white font-semibold" style={{ background: i === 0 ? '#1756a9' : i === 1 ? '#8bc34a' : '#ffa726' }}>{i + 1}</span>
+                                <h3 className="mt-4 font-semibold text-lcNavy">{s.step}</h3>
+                                <p className="mt-2 text-slate-700">{s.desc}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+        );
+
+        const Involve = () => (
+            <section id="involve" className="relative">
+                <div className="mx-auto max-w-7xl px-4 py-20" ref={useReveal()}>
+                    <h2 className="reveal font-display text-3xl text-lcNavy">Get involved</h2>
+                    <p className="reveal mt-3 max-w-3xl text-slate-700">Small actions compound. Visit, volunteer, or help us document species. Your presence keeps the campus living.</p>
+                    <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {[
+                            { title: 'Initiatives', body: 'Explore our ongoing projects and how you can contribute.', cta: 'https://www.dawsoncollege.qc.ca/sustainable/initiatives/' },
+                            { title: 'Volunteer', body: 'Join planting, weeding, or sign‑making sessions.', cta: 'https://www.dawsoncollege.qc.ca/sustainable/volunteer' },
+                            { title: 'Citizen Science', body: 'Log pollinators and plants using iNaturalist or notes.', cta: 'https://www.inaturalist.org/' }
+                        ].map((a, i) => (
+                            <article key={i} className="reveal rounded-3xl bg-white border border-slate-200 p-6 shadow-soft">
+                                <h3 className="font-semibold text-lcNavy">{a.title}</h3>
+                                <p className="mt-2 text-slate-700">{a.body}</p>
+                                <a href={a.cta} target="_blank" className="mt-4 inline-flex items-center gap-2 text-lcBlue hover:underline">Learn more <span aria-hidden>→</span></a>
+                            </article>
+                        ))}
+                    </div>
+                    <div id="visit" className="reveal mt-12 rounded-3xl bg-gradient-to-r from-lcBlue to-lcNavy p-8 text-white shadow-soft">
+                        <h3 className="font-display text-2xl">Plan your visit</h3>
+                        <p className="mt-2 text-white/90">Peace Garden entrance (near the main courtyard). Best times: sunny mornings when pollinators are active. Please stay on paths.</p>
+                        <div className="mt-4 flex flex-wrap gap-2 text-sm">
+                            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20">Respect plants</span>
+                            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20">Observe wildlife</span>
+                            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20">Leave a positive impact</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="mt-20 border-t border-slate-200">
+                <div className="mx-auto max-w-7xl px-4 py-10 flex flex-col sm:flex-row justify-between items-start gap-6">
+                    <div className="flex items-center gap-3">
+                        <LCIcon className="w-8 h-8" blue="#1756a9" green="#8bc34a" orange="#ffa726" />
+                        <div>
+                            <p className="text-sm text-slate-600">Living Campus — Dawson College</p>
+                            <p className="text-xs text-slate-500">Student awareness site (Eco‑Landscaping 109‑101MQ‑51)</p>
+                            <p className="text-xs text-slate-500">Website by <a href="https://domidev.net" className=" text-lcBlue hover:underline">Domenico Valentino</a></p>
+                        </div>
+                    </div>
+                    <div className="text-sm text-slate-600">
+                        <p>Made with <span>❤️</span> in Montreal.</p>
+                        <a id="contact" href="mailto:info@example.com" className="text-lcBlue hover:underline">Contact</a>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => (
+            <>
+                <Background />
+                <Navbar />
+                <main>
+                    <Hero />
+                    <Why />
+                    <Gardens />
+                    <Build />
+                    <Involve />
+                </main>
+                <Footer />
+            </>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal').forEach((el, i) => {
+                el.classList.add('show');
+            });
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+            }, { threshold: 0.15 });
+            document.querySelectorAll('.watch').forEach(el => io.observe(el));
+        });
+    </script>
+</body>
+
+</html>
